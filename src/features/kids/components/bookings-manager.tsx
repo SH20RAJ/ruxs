@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmKidsSessionDoneButton } from "@/features/kids/components/confirm-kids-session-done-button";
 import { UiIcon } from "@/components/ui/app-icon";
 
 import { canGuardianCancel, guardianStatusLabel, isReviewEligible } from "@/core/kids/booking-status";
@@ -288,9 +289,12 @@ export function BookingsManager({
                         <span>Leave Review</span>
                       </button>
                     ) : booking.bookingStatus === "confirmed" && !canCancel ? (
-                      <span className="text-[11px] font-semibold text-kids-ink/60">
-                        You can review once {vendor.name} marks this session done.
-                      </span>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <span className="text-[11px] font-semibold text-kids-ink/60">
+                          {startDate <= new Date() ? "Confirm the class took place." : `You can review once ${vendor.name} marks this session done.`}
+                        </span>
+                        {startDate <= new Date() && <ConfirmKidsSessionDoneButton bookingId={booking.id} />}
+                      </div>
                     ) : canCancel ? (
                       <button
                         type="button"
