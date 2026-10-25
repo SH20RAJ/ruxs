@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, CalendarCheck, ShoppingBag, ReceiptIndianRupee, UserRound } from "lucide-react";
+import { House, CalendarCheck, ShoppingBag, UserRound, UsersRound } from "lucide-react";
 import { cartCount, useCart } from "./cart-store";
 
 const TABS = [
   { href: "/app", label: "Explore", icon: House, exact: true },
   { href: "/app/plans", label: "Plans", icon: CalendarCheck },
   { href: "/app/cart", label: "Cart", icon: ShoppingBag },
-  { href: "/app/orders", label: "Orders", icon: ReceiptIndianRupee },
+  { href: "/app/kids", label: "Kids", icon: UsersRound },
   { href: "/app/account", label: "Account", icon: UserRound },
 ];
 
 export function TabBar() {
   const pathname = usePathname();
-  const count = cartCount(useCart());
+  const count = cartCount(useCart("daily")) + cartCount(useCart("kids"));
 
   return (
     <nav
@@ -28,8 +28,7 @@ export function TabBar() {
             ? pathname === tab.href ||
               pathname.startsWith("/app/category") ||
               pathname.startsWith("/app/search") ||
-              pathname.startsWith("/app/store") ||
-              pathname.startsWith("/app/kids")
+              pathname.startsWith("/app/store")
             : pathname.startsWith(tab.href);
           const Icon = tab.icon;
           return (
