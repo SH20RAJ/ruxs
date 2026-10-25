@@ -29,7 +29,7 @@ const input = "w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 t
 const label = "mb-1 block text-xs font-medium text-ink";
 const MODES = [
   { id: "home", label: "Home visit" },
-  { id: "studio", label: "At gym / clinic" },
+  { id: "studio", label: "At my location" },
   { id: "online", label: "Online" },
 ];
 
