@@ -222,6 +222,9 @@ export function ServiceBookingForm({
             </button>
           ))}
         </div>
+        <p className="mt-2 text-[11px] font-medium text-kids-ink/60">
+          {deliveryMode === "home" ? "The teacher comes to your home." : deliveryMode === "studio" ? "You travel to the teacher’s studio or teaching venue." : "The class takes place online."}
+        </p>
 
         {deliveryMode === "home" && (
           <div className="mt-3">
