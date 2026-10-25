@@ -27,9 +27,8 @@ export default async function SignInPage() {
           </Link>
         </p>
         <p className="mt-2 text-center text-sm text-muted">
-          Run a kitchen or water business?{" "}
           <Link href="/merchant-panel/sign-in" className="font-semibold text-ink underline-offset-4 hover:underline">
-            Merchant sign in
+            Run a business
           </Link>
         </p>
         <InstallAppPrompt variant="banner" className="mt-6" />
