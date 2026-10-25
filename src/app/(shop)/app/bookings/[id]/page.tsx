@@ -9,6 +9,7 @@ import { getMyBooking } from "@/features/bookings/queries";
 import { PageHeader } from "@/features/consumer/components/page-header";
 import { BookingStatus, PAYMENT_LABEL } from "@/features/bookings/components/booking-status";
 import { CancelBookingButton } from "@/features/bookings/components/booking-buttons";
+import { ConfirmSessionDoneButton } from "@/features/bookings/components/confirm-session-done-button";
 import { PayBookingButton } from "@/features/payments/components/pay-buttons";
 
 export const metadata = { title: "Booking" };
@@ -72,6 +73,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
             <p className="mt-1 text-xs text-neutral-500">Free up to {row.cancelCutoffHours} h before the session.</p>
           </div>
         )}
+        {b.status === "confirmed" && b.startsAt <= now && <ConfirmSessionDoneButton bookingId={b.id} />}
         {b.status === "done" && (
           <Link href={`/app/store/${row.vendorSlug}#reviews`} className="flex h-12 items-center justify-center rounded-xl border border-black/10 bg-white text-sm font-semibold text-ink"><UiIcon name="star" /> Rate {row.vendorName}</Link>
         )}
