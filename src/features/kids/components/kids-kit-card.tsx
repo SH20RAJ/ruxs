@@ -13,13 +13,14 @@ import type { KidsKitItem } from "../types";
 /** A learning kit delivered home, added straight to the cart. */
 export function KidsKitCard({ item }: { item: KidsKitItem }) {
   const [justAdded, setJustAdded] = useState(false);
-  const inCart = useCart()?.items.find((i) => i.productId === item.productId);
+  const inCart = useCart("kids")?.items.find((i) => i.productId === item.productId);
 
   const add = () => {
     cartActions.add(
       { vendorSlug: item.vendor.slug, vendorName: item.vendor.name, deliveryFeePaise: 0, minOrderPaise: 0 },
       { productId: item.productId, name: item.name, unitPricePaise: item.pricePaise, isVeg: null },
-      true
+      true,
+      "kids"
     );
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1800);
