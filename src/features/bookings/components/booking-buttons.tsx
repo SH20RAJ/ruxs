@@ -54,7 +54,7 @@ export function SessionActions({ slug, bookingId, started }: { slug: string; boo
     <div className="flex flex-wrap gap-2">
       {started ? (
         <>
-          <button type="button" disabled={pending} onClick={() => run("done")} className="h-9 rounded-[10px] bg-good px-3 text-xs font-bold text-white disabled:opacity-60">Done</button>
+          <button type="button" disabled={pending} onClick={() => run("done")} className="h-9 rounded-[10px] bg-good px-3 text-xs font-bold text-white disabled:opacity-60">Mark done</button>
           <button type="button" disabled={pending} onClick={() => run("no_show")} className="h-9 rounded-[10px] border border-line px-3 text-xs font-semibold disabled:opacity-60">No-show</button>
         </>
       ) : (
