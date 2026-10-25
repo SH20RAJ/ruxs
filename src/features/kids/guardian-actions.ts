@@ -21,6 +21,7 @@ export async function confirmKidsSessionDone(input: unknown) {
       id: kidsServiceBookings.id,
       status: kidsServiceBookings.bookingStatus,
       startsAt: kidsServiceBookings.startsAt,
+      paymentStatus: kidsServiceBookings.paymentStatus,
       vendorSlug: vendors.slug,
     })
     .from(kidsServiceBookings)
@@ -34,7 +35,7 @@ export async function confirmKidsSessionDone(input: unknown) {
 
   const [updated] = await db
     .update(kidsServiceBookings)
-    .set({ bookingStatus: "completed", updatedAt: now })
+    .set({ bookingStatus: "completed", ...(booking.paymentStatus === "unpaid" ? { paymentStatus: "paid" } : {}), updatedAt: now })
     .where(and(eq(kidsServiceBookings.id, booking.id), eq(kidsServiceBookings.bookingStatus, "confirmed")))
     .returning({ id: kidsServiceBookings.id });
 
