@@ -7,6 +7,8 @@ import { getMyPlans } from "@/features/consumer/queries";
 import { getCategoryMap } from "@/features/platform/queries";
 import { PayDuesButton } from "@/features/payments/components/pay-buttons";
 import { getMyBookings } from "@/features/bookings/queries";
+import { getMyKidsBookings, getMyKidsEnrollments } from "@/features/kids/queries";
+import { ConfirmKidsSessionDoneButton } from "@/features/kids/components/confirm-kids-session-done-button";
 import { CancelBookingButton } from "@/features/bookings/components/booking-buttons";
 import { MODE_LABEL, canCancelBooking, formatSlotTime } from "@/core/booking";
 import { dayLabelIST, todayIST } from "@/core/time";
@@ -21,7 +23,7 @@ const dayNumFmt = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", d
 
 export default async function PlansPage() {
   const now = new Date();
-  const [{ today, plans }, category, sessions] = await Promise.all([getMyPlans(), getCategoryMap(), getMyBookings()]);
+  const [{ today, plans }, category, sessions, kidsBookings, kidsEnrollments] = await Promise.all([getMyPlans(), getCategoryMap(), getMyBookings(), getMyKidsBookings(), getMyKidsEnrollments()]);
   const upcoming = sessions.filter((s) => s.booking.endsAt > now && (s.booking.status === "confirmed" || s.booking.status === "held"));
   const dates = Array.from({ length: 7 }, (_, i) => addDaysIST(today, i));
   const weekday = weekdayIST(today);
@@ -49,7 +51,17 @@ export default async function PlansPage() {
 
   return (
     <div className="min-h-dvh bg-neutral-50 pb-20">
-      <PageHeader title="Your plans" subtitle="Tap a day to skip it or bring it back" />
+      <PageHeader title="Your plans" subtitle="Daily deliveries and Kids classes in one place" />
+      <div className="grid grid-cols-2 gap-2 px-4 pt-4">
+        <Link href="#daily-plans" className="rounded-2xl border border-black/5 bg-white p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+          <span className="block text-sm font-bold text-ink">Daily plans</span>
+          <span className="mt-0.5 block text-xs text-neutral-500">{plans.length} active plans</span>
+        </Link>
+        <Link href="#kids-plans" className="rounded-2xl border border-kids-ink/10 bg-white p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+          <span className="block text-sm font-bold text-kids-ink">Kids</span>
+          <span className="mt-0.5 block text-xs text-neutral-500">{kidsBookings.length + kidsEnrollments.length} classes and camps</span>
+        </Link>
+      </div>
       {plans.length > 0 && <TodayPlansOffControl items={scheduledTodayItems} today={today} />}
       {upcoming.length > 0 && (
         <section className="space-y-2 px-4 pt-4">
@@ -79,6 +91,58 @@ export default async function PlansPage() {
           </ul>
         </section>
       )}
+      <section id="kids-plans" className="space-y-3 px-4 pt-5">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-kids-ink">Kids plans & sessions</h2>
+            <p className="mt-1 text-sm text-neutral-500">Classes, teacher home visits and workshops for your child.</p>
+          </div>
+          <Link href="/app/kids/bookings" className="shrink-0 text-xs font-semibold text-accent">All Kids bookings →</Link>
+        </div>
+        {kidsBookings.length === 0 && kidsEnrollments.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-kids-ink/15 bg-white p-5">
+            <p className="font-semibold text-kids-ink">No Kids sessions yet</p>
+            <p className="mt-1 text-sm text-neutral-500">Find a teacher, home visit, workshop or learning kit for your child.</p>
+            <Link href="/app/kids" className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-kids-ink px-4 text-sm font-semibold text-white">Explore Kids</Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {kidsBookings.slice(0, 4).map(({ booking, service, child, vendor }) => {
+              const started = booking.startsAt <= now;
+              const mode = booking.deliveryMode === "home" ? "Teacher visits your home" : booking.deliveryMode === "studio" ? "At the teacher’s location" : "Online session";
+              return (
+                <article key={booking.id} className="rounded-2xl border border-kids-ink/10 bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-semibold text-kids-ink">{service?.title ?? "Kids session"}</h3>
+                      <p className="mt-0.5 text-sm text-neutral-500">With {vendor.name} · {child.displayName}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-kids-sunny/80 px-2.5 py-1 text-[11px] font-semibold capitalize text-kids-ink">{booking.bookingStatus === "held" ? "Awaiting teacher" : booking.bookingStatus}</span>
+                  </div>
+                  <p className="mt-2 text-xs text-neutral-500">{dayLabelIST(todayIST(booking.startsAt))} · {formatSlotTime(booking.startsAt)} · {mode}</p>
+                  {booking.address && <p className="mt-1 text-xs text-neutral-500">{booking.address}</p>}
+                  {booking.bookingStatus === "confirmed" && started && <div className="mt-3"><ConfirmKidsSessionDoneButton bookingId={booking.id} /></div>}
+                </article>
+              );
+            })}
+            {kidsEnrollments.slice(0, 3).map(({ enrollment, workshop, child, vendor }) => (
+              <article key={enrollment.id} className="rounded-2xl border border-kids-ink/10 bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold text-kids-ink">{workshop.title}</h3>
+                    <p className="mt-0.5 text-sm text-neutral-500">With {vendor.name} · {child.displayName}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold capitalize text-emerald-800">{enrollment.status}</span>
+                </div>
+                <p className="mt-2 text-xs text-neutral-500">{workshop.startDate} – {workshop.endDate}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section id="daily-plans" className="space-y-4 pt-5">
+        <h2 className="px-4 text-xl font-bold tracking-tight text-ink">Daily plans</h2>
       {plans.length === 0 ? (
         <div className="flex flex-col items-center px-6 pt-24 text-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mint">
@@ -143,6 +207,7 @@ export default async function PlansPage() {
             ))}
         </div>
       )}
+      </section>
     </div>
   );
 }
