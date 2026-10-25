@@ -50,7 +50,7 @@ export function KidsBookingActions({ slug, bookingId, status, started }: { slug:
   }
   if (status !== "confirmed") return null;
   return started ? (
-    <button type="button" disabled={pending} onClick={() => run("completed")} className={`${btn} bg-good font-bold text-white`}>Done</button>
+    <button type="button" disabled={pending} onClick={() => run("completed")} className={`${btn} bg-good font-bold text-white`}>Mark session done</button>
   ) : (
     <button type="button" disabled={pending} onClick={() => run("cancelled")} className={`${btn} border border-line text-bad`}>Cancel</button>
   );
