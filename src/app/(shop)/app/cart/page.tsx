@@ -1,6 +1,6 @@
 import { getMyProfile } from "@/features/consumer/queries";
 import { PageHeader } from "@/features/consumer/components/page-header";
-import { Checkout } from "@/features/consumer/components/checkout";
+import { CartSections } from "@/features/consumer/components/cart-sections";
 import { razorpayKeyId } from "@/lib/razorpay";
 
 export const metadata = { title: "Cart" };
@@ -14,7 +14,7 @@ export default async function CartPage() {
   return (
     <div className="min-h-dvh bg-neutral-50">
       <PageHeader title="Cart" back="/app" />
-      <Checkout address={address} name={profile?.name ?? null} onlineEnabled={!!razorpayKeyId()} />
+      <CartSections address={address} name={profile?.name ?? null} onlineEnabled={!!razorpayKeyId()} />
     </div>
   );
 }
