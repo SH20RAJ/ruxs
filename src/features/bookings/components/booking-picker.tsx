@@ -11,7 +11,7 @@ import { useRazorpay } from "@/features/payments/components/use-razorpay";
 
 const MODE_META: Record<string, { label: string; Icon: typeof Home }> = {
   home: { label: "Home visit", Icon: Home },
-  studio: { label: "At gym / clinic", Icon: MapPin },
+  studio: { label: "Visit their location", Icon: MapPin },
   online: { label: "Online", Icon: Video },
 };
 
