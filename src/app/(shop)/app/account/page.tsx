@@ -58,6 +58,14 @@ export default async function AccountPage({
           </div>
         </div>
 
+        <Link href="/app/orders" className="mt-5 flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-ink">
+          <span>
+            <span className="block text-sm font-semibold">Orders</span>
+            <span className="mt-0.5 block text-xs text-neutral-500">Track deliveries and view order history</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-neutral-400" />
+        </Link>
+
         <InstallAppPrompt variant="card" className="mt-5" />
         <div className="mt-5 rounded-[16px] border border-line bg-surface px-4">
           <TapFeedbackSwitch />
@@ -80,7 +88,6 @@ export default async function AccountPage({
         </section>
 
         <section className="mt-10 divide-y divide-black/5 border-y border-black/5">
-          <Link href="/app/orders" className="flex items-center justify-between py-4 text-[15px] text-ink">Order history <ChevronRight className="h-5 w-5 text-neutral-400" /></Link>
           <Link href="/app/plans" className="flex items-center justify-between py-4 text-[15px] text-ink">My plans &amp; bills <ChevronRight className="h-5 w-5 text-neutral-400" /></Link>
           <Link href="/app/tickets" className="flex items-center justify-between py-4 text-[15px] text-ink">
             <div>
