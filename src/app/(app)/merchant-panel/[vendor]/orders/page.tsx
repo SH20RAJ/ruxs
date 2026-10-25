@@ -53,6 +53,10 @@ export default async function MerchantOrdersPage({
             const mapsUrl = latitude && longitude
               ? `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
               : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address)}`;
+            const showCustomerPhone =
+              order.status === "accepted" ||
+              order.status === "out_for_delivery" ||
+              order.status === "delivered";
             return (
               <li key={order.id} className={"space-y-3.5 rounded-2xl border bg-surface p-4.5 shadow-2xs transition hover:shadow-xs " + (order.status === "placed" ? "border-accent/40 shadow-[0_0_0_3px_rgba(189,75,42,0.08)]" : "border-line")}>
                 <div className="flex items-start justify-between gap-3">
@@ -74,7 +78,11 @@ export default async function MerchantOrdersPage({
                   <p><span className="font-semibold text-ink">{dayLabelIST(order.deliverOn)}</span> · {SLOT_LABEL[order.slot] ?? order.slot}</p>
                   <p className="text-ink">{order.address}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/5">
-                    <p>Phone: <a href={`tel:${customerPhone}`} className="font-mono text-ink underline">{customerPhone}</a></p>
+                    {showCustomerPhone ? (
+                      <p>Mobile: <a href={`tel:${customerPhone}`} className="font-mono text-ink underline">{customerPhone}</a></p>
+                    ) : order.status === "placed" ? (
+                      <p className="text-muted">Accept this order to view the customer&apos;s mobile number.</p>
+                    ) : null}
                     <a
                       href={mapsUrl}
                       target="_blank"
