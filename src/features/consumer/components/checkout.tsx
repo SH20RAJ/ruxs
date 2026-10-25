@@ -10,7 +10,7 @@ import { SLOT_LABEL } from "@/config/service-kinds";
 import { placeOrder } from "@/features/consumer/actions";
 import { startOrderPayment } from "@/features/payments/actions";
 import { useRazorpay } from "@/features/payments/components/use-razorpay";
-import { cartActions, cartSubtotal, useCart } from "./cart-store";
+import { cartActions, cartSubtotal, useCart, type CartType } from "./cart-store";
 import { PriceBreakupList } from "./price-breakup";
 import { priceBreakup, type PricingRules } from "@/core/pricing";
 
@@ -19,9 +19,9 @@ import { VegMark } from "./veg-mark";
 
 const SLOTS = ["asap", "morning", "lunch", "evening", "dinner"] as const;
 
-export function Checkout({ address, name, onlineEnabled }: { address: string | null; name: string | null; onlineEnabled: boolean }) {
+export function Checkout({ address, name, onlineEnabled, cartType = "daily", hideWhenEmpty = false, embedded = false }: { address: string | null; name: string | null; onlineEnabled: boolean; cartType?: CartType; hideWhenEmpty?: boolean; embedded?: boolean }) {
   const router = useRouter();
-  const cart = useCart();
+  const cart = useCart(cartType);
   const [clientKey] = useState(() => crypto.randomUUID());
   const [deliverOn, setDeliverOn] = useState<"today" | "tomorrow">("today");
   const [slot, setSlot] = useState<(typeof SLOTS)[number]>("asap");
@@ -29,6 +29,8 @@ export function Checkout({ address, name, onlineEnabled }: { address: string | n
   const { pay, busy: paying } = useRazorpay();
   const [notes, setNotes] = useState("");
   const [pending, startTransition] = useTransition();
+
+  if (!cart && hideWhenEmpty) return null;
 
   if (!cart) {
     return (
@@ -67,7 +69,7 @@ export function Checkout({ address, name, onlineEnabled }: { address: string | n
         toast.error(res.error);
         return;
       }
-      cartActions.clear();
+      cartActions.clear(cartType);
       if (paymentMode !== "online") {
         toast.success("Order placed");
         router.push(`/app/orders/${res.orderId}`);
@@ -87,7 +89,7 @@ export function Checkout({ address, name, onlineEnabled }: { address: string | n
   }
 
   return (
-    <div className="space-y-4 px-4 pb-44 pt-2">
+    <div className={"space-y-4 " + (embedded ? "pb-0 pt-2" : "px-4 pb-44 pt-2")}>
       <section className="rounded-2xl border border-black/5 bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
         <Link href={`/app/store/${cart.vendorSlug}`} className="text-[15px] font-semibold text-ink">
           {cart.vendorName}
@@ -101,11 +103,11 @@ export function Checkout({ address, name, onlineEnabled }: { address: string | n
                 <p className="text-xs text-neutral-500 tabular-nums">{formatINR(item.unitPricePaise)}</p>
               </div>
               <div className="flex h-8 items-center rounded-lg border border-accent/30 text-accent">
-                <button type="button" aria-label="Remove one" className="flex h-full w-8 items-center justify-center" onClick={() => cartActions.setQty(item.productId, item.qty - 1)}>
+                <button type="button" aria-label="Remove one" className="flex h-full w-8 items-center justify-center" onClick={() => cartActions.setQty(item.productId, item.qty - 1, cartType)}>
                   <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
                 </button>
                 <span className="w-5 text-center text-sm font-bold tabular-nums">{item.qty}</span>
-                <button type="button" aria-label="Add one" className="flex h-full w-8 items-center justify-center disabled:opacity-40" disabled={item.qty >= 20} onClick={() => cartActions.setQty(item.productId, item.qty + 1)}>
+                <button type="button" aria-label="Add one" className="flex h-full w-8 items-center justify-center disabled:opacity-40" disabled={item.qty >= 20} onClick={() => cartActions.setQty(item.productId, item.qty + 1, cartType)}>
                   <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
                 </button>
               </div>
@@ -205,7 +207,7 @@ export function Checkout({ address, name, onlineEnabled }: { address: string | n
         )}
       </section>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md border-t border-black/5 bg-white px-4 py-3">
+      <div className={embedded ? "mt-2 border-t border-black/5 bg-white px-1 py-3" : "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md border-t border-black/5 bg-white px-4 py-3"}>
         {address ? (
           <button
             type="button"
